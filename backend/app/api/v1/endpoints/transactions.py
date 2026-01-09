@@ -14,6 +14,8 @@ from app.schemas.transaction import TransactionCreate, TransactionInDB, Transact
 
 
 router = APIRouter()
+
+
 @router.get("/transactions/grid", response_model=TransactionGridResponse)
 def transaction_grid(
     page: int = 1,
@@ -32,17 +34,22 @@ def transaction_grid(
     offset = (page - 1) * size
 
     # Raw SQL for join across transactions, categories, tags
-    sql = text(f"""
+    sql = text(
+        f"""
         SELECT t.id, t.description, t.amount, t.type, t.category_id, t.user_id, t.date,
                c.id as category_id, c.name as category_name,
                tg.id as tag_id, tg.name as tag_name
-        FROM transactions t
+        FROM (
+            SELECT * FROM transactions
+            ORDER BY {sort_by} {sort_order}
+            OFFSET :offset LIMIT :limit
+        ) t
         JOIN categories c ON t.category_id = c.id
         LEFT JOIN transaction_tags tt ON t.id = tt.transaction_id
         LEFT JOIN tags tg ON tt.tag_id = tg.id
         ORDER BY t.{sort_by} {sort_order}
-        OFFSET :offset LIMIT :limit
-    """)
+    """
+    )
     result = db.execute(sql, {"offset": offset, "limit": size})
     rows = result.fetchall()
 
@@ -59,7 +66,7 @@ def transaction_grid(
                 "category": Category(id=row.category_id, name=row.category_name),
                 "user_id": row.user_id,
                 "date": row.date,
-                "tags": []
+                "tags": [],
             }
         if row.tag_id:
             transactions[tid]["tags"].append(Tag(id=row.tag_id, name=row.tag_name))
