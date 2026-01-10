@@ -1,8 +1,12 @@
-import { FetchOptions } from '../../../shared/grid/types';
-import { Transaction } from '../types';
-
-export interface props {
-  transactions: Transaction[];
-  totalItems: number;
-  source: (options: FetchOptions) => void;
+export interface props<T> {
+  transactions: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  sortBy: string;
+  sortOrder: 'asc' | 'desc';
+  loading: boolean;
+  error: string | null;
+  onPageChange: (page: number) => void;
+  onSortChange: (column: string) => void;
 }
