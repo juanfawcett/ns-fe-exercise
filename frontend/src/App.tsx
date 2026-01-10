@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import './App.css';
-import Header from './components/Header';
-import TransactionList from './components/TransactionList';
+import Header from './components/layout/header';
+import TransactionList from './components/pages/transaction/list';
 
 function App() {
   const [userActivityCount, setUserActivityCount] = useState(0);
 
-  const handleUserProfileClick = () => {
-    console.log("User profile clicked!");
-    setUserActivityCount(prev => prev + 1);
-  };
+  const handleUserProfileClick = useCallback(() => {
+    console.log('User profile clicked!');
+    setUserActivityCount((prev) => prev + 1);
+  }, []);
 
   return (
     <div className="App min-h-screen bg-gray-100 flex flex-col">
